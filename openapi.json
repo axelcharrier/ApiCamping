@@ -1,0 +1,191 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Orders API",
+    "version": "1.0.0",
+    "description": "API REST CRUD pour la gestion des commandes"
+  },
+  "servers": [
+    { "url": "http://localhost:5001", "description": "Dev local" }
+  ],
+  "tags": [
+    { "name": "Orders", "description": "Gestion des commandes" },
+    { "name": "Items", "description": "Gestion des articles" }
+  ],
+  "paths": {
+    "/orders": {
+      "get": {
+        "tags": ["Orders"],
+        "summary": "Lister toutes les commandes",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["pending", "ready"] },
+            "description": "Filtrer par statut"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste des commandes",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/OrderWithItems" } } } }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Orders"],
+        "summary": "Créer une commande",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderCreate" } } }
+        },
+        "responses": {
+          "201": { "description": "Commande créée", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderWithItems" } } } },
+          "400": { "description": "Données invalides" }
+        }
+      }
+    },
+    "/orders/{order_id}": {
+      "parameters": [{ "name": "order_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+      "get": {
+        "tags": ["Orders"],
+        "summary": "Récupérer une commande",
+        "responses": {
+          "200": { "description": "Commande trouvée", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderWithItems" } } } },
+          "404": { "description": "Commande introuvable" }
+        }
+      },
+      "put": {
+        "tags": ["Orders"],
+        "summary": "Mettre à jour une commande",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderUpdate" } } }
+        },
+        "responses": {
+          "200": { "description": "Commande mise à jour", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Order" } } } },
+          "404": { "description": "Commande introuvable" }
+        }
+      },
+      "delete": {
+        "tags": ["Orders"],
+        "summary": "Supprimer une commande",
+        "responses": {
+          "200": { "description": "Commande supprimée" },
+          "404": { "description": "Commande introuvable" }
+        }
+      }
+    },
+    "/orders/{order_id}/items": {
+      "parameters": [{ "name": "order_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+      "get": {
+        "tags": ["Items"],
+        "summary": "Lister les articles d'une commande",
+        "responses": {
+          "200": { "description": "Liste des articles", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/OrderItem" } } } } }
+        }
+      },
+      "post": {
+        "tags": ["Items"],
+        "summary": "Ajouter un article à une commande",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderItemCreate" } } }
+        },
+        "responses": {
+          "201": { "description": "Article ajouté", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderItem" } } } },
+          "404": { "description": "Commande introuvable" }
+        }
+      }
+    },
+    "/items/{item_id}": {
+      "parameters": [{ "name": "item_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+      "put": {
+        "tags": ["Items"],
+        "summary": "Modifier un article",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderItemCreate" } } }
+        },
+        "responses": {
+          "200": { "description": "Article mis à jour", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderItem" } } } },
+          "404": { "description": "Article introuvable" }
+        }
+      },
+      "delete": {
+        "tags": ["Items"],
+        "summary": "Supprimer un article",
+        "responses": {
+          "200": { "description": "Article supprimé" },
+          "404": { "description": "Article introuvable" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Order": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "order_number": { "type": "integer" },
+          "customer_name": { "type": "string" },
+          "status": { "type": "string", "enum": ["pending", "ready"] },
+          "time": { "type": "string", "example": "14:30" },
+          "desired_time": { "type": "string", "nullable": true, "example": "15:00" },
+          "table_number": { "type": "string", "nullable": true },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "OrderWithItems": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Order" },
+          { "type": "object", "properties": { "order_items": { "type": "array", "items": { "$ref": "#/components/schemas/OrderItem" } } } }
+        ]
+      },
+      "OrderCreate": {
+        "type": "object",
+        "required": ["customer_name", "status", "time"],
+        "properties": {
+          "customer_name": { "type": "string", "example": "Jean Dupont" },
+          "status": { "type": "string", "enum": ["pending", "ready"] },
+          "time": { "type": "string", "example": "14:30" },
+          "desired_time": { "type": "string", "nullable": true, "example": "15:00" },
+          "table_number": { "type": "string", "nullable": true, "example": "5" },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/OrderItemCreate" } }
+        }
+      },
+      "OrderUpdate": {
+        "type": "object",
+        "properties": {
+          "customer_name": { "type": "string" },
+          "status": { "type": "string", "enum": ["pending", "ready"] },
+          "time": { "type": "string" },
+          "desired_time": { "type": "string", "nullable": true },
+          "table_number": { "type": "string", "nullable": true }
+        }
+      },
+      "OrderItem": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "order_id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "quantity": { "type": "integer" },
+          "notes": { "type": "string", "nullable": true },
+          "created_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "OrderItemCreate": {
+        "type": "object",
+        "required": ["name", "quantity"],
+        "properties": {
+          "name": { "type": "string", "example": "Café" },
+          "quantity": { "type": "integer", "example": 2 },
+          "notes": { "type": "string", "nullable": true, "example": "sans sucre" }
+        }
+      }
+    }
+  }
+}
