@@ -12,7 +12,7 @@ SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
-CORS(app, origins=["https://camping-gilt.vercel.app/"], supports_credentials=True)
+CORS(app, origins=["https://camping-gilt.vercel.app"], supports_credentials=True)
 
 @app.errorhandler(Exception)
 def handle_exception(e):
@@ -21,7 +21,7 @@ def handle_exception(e):
     traceback.print_exc()
     response = jsonify({"error": str(e)})
     response.status_code = 500
-    response.headers["Access-Control-Allow-Origin"] = "https://camping-gilt.vercel.app/"
+    response.headers["Access-Control-Allow-Origin"] = "https://camping-gilt.vercel.app"
     return response
 
 def error(message, code=400):
